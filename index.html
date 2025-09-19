@@ -1,0 +1,83 @@
+<!DOCTYPE html>
+<html lang="es"></html>
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>API Clima</title>
+    <link href="https://fonts.googleapis.com/css2?family=Montserrat:wght@700&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="css/style.css">
+</head>
+<body class="day-bg">
+    <h1>API CLIMA</h1>
+    <div class="search-box">
+        <input class="inputCity" type="text" placeholder="CIUDAD">
+        <button id="btn">Buscar</button>
+    </div>
+    <div id="container"></div>
+
+    <script src="https://code.jquery.com/jquery-3.7.1.min.js"></script>
+    <script>
+        function getIllustration(city, isDay) {
+            return ""; // Elimina la ilustración
+        }
+
+        $('#btn').click(function(){
+            buscarCiudad();
+        });
+
+        $('.inputCity').keypress(function(e){
+            if (e.which === 13) { // 13 es el código de Enter
+                buscarCiudad();
+            }
+        });
+
+        function buscarCiudad() {
+            var city = $('.inputCity').val();
+            if (!city) return;
+            const apiKey = 'eabab65e54b94dd09c0223613251109';
+            const url = `https://api.weatherapi.com/v1/current.json?key=${apiKey}&q=${city}&lang=es`;
+
+            $.getJSON(url, function(data){
+                $('body').removeClass('day-bg night-bg rain-bg cloud-bg storm-bg snow-bg');
+                const condition = data.current.condition.text.toLowerCase();
+                if (condition.includes('lluvia')) {
+                    $('body').addClass('rain-bg');
+                } else if (condition.includes('nieve')) {
+                    $('body').addClass('snow-bg');
+                } else if (condition.includes('tormenta')) {
+                    $('body').addClass('storm-bg');
+                } else if (condition.includes('nublado') || condition.includes('nuboso')) {
+                    $('body').addClass('cloud-bg');
+                } else if (data.current.is_day) {
+                    $('body').addClass('day-bg');
+                } else {
+                    $('body').addClass('night-bg');
+                }
+
+                var htmlClima = "";
+                htmlClima += `<div class="city-name">${data.location.name}, ${data.location.country}</div>`;
+                htmlClima += `<div class="temp">${data.current.temp_c}°C</div>`;
+                htmlClima += `<div class="condition">${data.current.condition.text}</div>`;
+                htmlClima += `<div>Humedad: ${data.current.humidity}%</div>`;
+                htmlClima += `<div>Viento: ${data.current.wind_kph} km/h</div>`;
+                $("#container").html(htmlClima);
+            }).fail(function(){
+                $("#container").html('<p>No se encontró la ciudad. Intenta otra vez.</p>');
+            });
+        }
+
+        function saveCache(data) {
+            localStorage.setItem('locationName', data.location.name);
+            localStorage.setItem('currentTemp', data.current.name);
+            localStorage.setItem('currentCondition', data.location.name);
+            localStorage.setItem('currentHumidity', data.location.name);
+            localStorage.setItem('locationName', data.location.name);
+        }
+
+        function buildHtml() {
+        
+        }
+
+    </script>
+</body>
+</html>
